@@ -36,9 +36,11 @@ def check():
 
 
 
-if len(sys.argv) == 3 and sys.argv[1] == "put":
-    put(sys.argv[2])
-elif len(sys.argv) == 2 and sys.argv[1] == "check":
-    check()
-else:
-    print("Usage: python storage.py put <file> or python storage.py check")
+if __name__ == "__main__":
+    
+    if len(sys.argv) == 3 and sys.argv[1] == "put":
+     put(sys.argv[2])
+    elif len(sys.argv) == 2 and sys.argv[1] == "check":
+     check()
+    else:
+        print("Usage: python storage.py put <file> or python storage.py check")
