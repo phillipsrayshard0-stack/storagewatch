@@ -14,30 +14,40 @@ def fingerprint(path):
 def load_index():
     return json.loads(INDEX.read_text()) if INDEX.exists() else {}
 
-def put(source):
+def save(name, content):
+    name = Path(name).name
     DATA.mkdir(exist_ok=True)
-    name = Path(source).name
-    shutil.copy(source, DATA / name)
+    (DATA / name).write_bytes(content)
     index = load_index()
-    index[name] = fingerprint(DATA / name)
+    index[name] = hashlib.sha256(content).hexdigest()
     INDEX.write_text(json.dumps(index, indent=2))
+    return name
+
+def scan():
+    results = {}
+    for name, expected in load_index().items():
+        path = DATA / name
+        if not path.exists():
+            results[name] = "MISSING"
+        elif fingerprint(path) != expected:
+            results[name] = "DAMAGED"
+        else:
+            results[name] = "OK"
+        return results
+    
+    
+def put(source):
+    name = save(source, Path(source).read_bytes())
     print(f"Stored {name}")
     
 
 def check():
-    for name, expected in load_index().items():
-        path = DATA / name
-        if not path.exists():
-            print(f"MISSING {name}")
-        elif fingerprint(path) != expected:
-            print(f"DAMAGED {name}")
-        else:
-            print(f"OK {name}")
+    for name, status in scan().items():
+        print(f"{status} {name}")
 
 
 
 if __name__ == "__main__":
-    
     if len(sys.argv) == 3 and sys.argv[1] == "put":
      put(sys.argv[2])
     elif len(sys.argv) == 2 and sys.argv[1] == "check":
