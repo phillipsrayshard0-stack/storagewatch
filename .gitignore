@@ -4,3 +4,4 @@ hello.txt
 __pycache__/
 .venv/
 .DS_Store
+alerts.log
